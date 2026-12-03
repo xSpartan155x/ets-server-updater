@@ -152,38 +152,62 @@ class SteamCmd {
       await this.ensure(onStatus);
       fs.mkdirSync(installDir, { recursive: true });
       const attempt = async () => {
-        const stopWatching = this.watchLog(appId, onPhase);
+        const watch = this.watchLog(appId, onPhase);
         try {
           // app_info_update first: a fresh SteamCMD fails app_update with "Missing configuration" otherwise
-          return await this.exec(
+          const result = await this.exec(
             ['+force_install_dir', installDir, '+login', 'anonymous', '+app_info_update', '1', '+app_update', String(appId), '+quit'],
             () => {}, UPDATE_TIMEOUT);
+          return { ...result, denied: watch.stop().denied };
         } finally {
-          stopWatching();
+          watch.stop();
         }
       };
-      let { code, output } = await attempt();
-      if (/Missing configuration/i.test(output)) ({ code, output } = await attempt()); // still new to the app: once more
-      if (!new RegExp(`Success! App '${appId}'`).test(output)) {
+      const success = new RegExp(`Success! App '${appId}'`);
+      // Steam refuses anonymous logins the manifests of a build that is no longer the current one ("Failed to get
+      // manifest request code, 'Access Denied'" in content_log, "state is 0x6 after update job" on the console).
+      // SteamCMD asks for them when appmanifest_<id>.acf names that old build: without it, SteamCMD checks the
+      // files on disk against the new build and downloads only what changed. Kept aside, put back if it still fails.
+      const manifest = path.join(installDir, 'steamapps', `appmanifest_${appId}.acf`);
+      const aside = `${manifest}.old`;
+      let movedAside = false;
+      let { code, output, denied } = await attempt();
+      if (/Missing configuration/i.test(output)) ({ code, output, denied } = await attempt()); // still new to the app: once more
+      if (!success.test(output) && (denied || /state is 0x[0-9a-f]+ after update job/i.test(output))) {
+        if (denied && fs.existsSync(manifest)) {
+          fs.rmSync(aside, { force: true });
+          fs.renameSync(manifest, aside);
+          movedAside = true;
+        }
+        ({ code, output } = await attempt());
+      }
+      if (!success.test(output)) {
+        if (movedAside && !fs.existsSync(manifest)) fs.renameSync(aside, manifest); // keep the installed build known
         throw new LocalizedError('err.steamcmdUpdate', { detail: lastError(output) || `exit code ${code}` });
       }
+      if (movedAside) fs.rmSync(aside, { force: true });
       return /already up to date/.test(output) ? 'up-to-date' : 'updated';
     });
   }
 
-  /** Follow logs\content_log.txt and report the phases of the update of appId. Returns the function that stops. */
+  /**
+   * Follow logs\content_log.txt and report the phases of the update of appId. Returns { stop }: stop() reads what
+   * is left and returns { denied }, true when Steam refused a depot manifest of the app ('Access Denied').
+   */
   watchLog(appId, onPhase) {
     const file = path.join(this.dir, 'logs', 'content_log.txt');
     let offset = fs.existsSync(file) ? fs.statSync(file).size : 0;
     let bytes = 0;
     let last = '';
+    let denied = false;
+    let stopped = false;
     const report = (phase) => {
       if (phase === last) return;
       last = phase;
       onPhase({ phase, bytes });
     };
     report('preparing');
-    const timer = setInterval(() => {
+    const read = () => {
       let text;
       try {
         const size = fs.statSync(file).size;
@@ -199,6 +223,7 @@ class SteamCmd {
         return; // not written yet: next time
       }
       for (const line of text.split(/\r?\n/)) {
+        if (line.includes(`(App: ${appId},`) && /manifest request code.*Access Denied/i.test(line)) denied = true;
         if (!line.includes(`AppID ${appId} `)) continue;
         const started = /update started : download \d+\/(\d+)/.exec(line);
         if (started) bytes = Number(started[1]);
@@ -206,8 +231,18 @@ class SteamCmd {
         const phase = PHASES.find(([word]) => line.includes(word));
         if (phase) report(phase[1]);
       }
-    }, 1000);
-    return () => clearInterval(timer);
+    };
+    const timer = setInterval(read, 1000);
+    return {
+      stop: () => {
+        if (!stopped) {
+          stopped = true;
+          clearInterval(timer);
+          read(); // the last lines, written as SteamCMD ended
+        }
+        return { denied };
+      },
+    };
   }
 }
 
