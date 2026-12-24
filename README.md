@@ -22,6 +22,12 @@ Nessun file di configurazione da modificare a mano: tutto si imposta dalla fines
 
 > 📘 Nell'app, la pagina **Guida** contiene la guida passo passo con immagini: repository, Client, Server, rete, webhook e token.
 
+## ☕ Supportami
+
+Questo progetto è gratuito. Se ti è stato utile, puoi offrirmi un caffè!
+
+[![Supportami su Ko-fi](https://raw.githubusercontent.com/intergrav/devins-badges/v3/assets/cozy/donate/kofi-singular-alt_vector.svg)](https://ko-fi.com/xspartan155x)
+
 ## Installazione
 
 Eseguire `ETS2PackageSync-Setup-<versione>.exe` (dalla pagina delle [release](https://github.com/xSpartan155x/ets-server-updater/releases)) su ogni PC, client e server. Il setup:
