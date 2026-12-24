@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate, Link as RouterLink } from 'react-router'
-import { Download, Languages, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
-import { NAV, REPO_URL, RELEASES_URL, ISSUES_URL, AUTHOR, AUTHOR_URL } from '../lib/site.js'
+import { Coffee, Download, Languages, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
+import { KOFI_URL, NAV, REPO_URL, RELEASES_URL, ISSUES_URL, AUTHOR, AUTHOR_URL } from '../lib/site.js'
 import { pageMeta } from '../lib/meta.js'
 import { Link, NavLink, localize, rememberLang, storedLang, stripLang, useLang, useT } from '../lib/i18n.jsx'
 import { useTheme } from '../lib/theme.jsx'
@@ -86,6 +86,16 @@ function Navbar() {
           <ThemeToggle />
           <a href={REPO_URL} target="_blank" rel="noreferrer" aria-label="GitHub" className={iconButton}>
             <GithubIcon className="h-5 w-5" />
+          </a>
+          <a
+            href={KOFI_URL}
+            target="_blank"
+            rel="noreferrer"
+            title={lang === 'it' ? 'Offrimi un caffè su Ko-fi' : 'Buy me a coffee on Ko-fi'}
+            aria-label={lang === 'it' ? 'Offrimi un caffè su Ko-fi' : 'Buy me a coffee on Ko-fi'}
+            className={iconButton}
+          >
+            <Coffee className="h-5 w-5" />
           </a>
           <Link
             to="/download"
@@ -178,6 +188,8 @@ function Footer() {
         { to: '/about', label: 'About' },
         { href: REPO_URL, label: t('Codice sorgente', 'Source code') },
         { href: RELEASES_URL, label: t('Release su GitHub', 'GitHub releases') },
+        { href: KOFI_URL, label: t('Offrimi un caffè', 'Buy me a coffee') },
+        { to: '/privacy', label: t('Privacy e note legali', 'Privacy and legal') },
       ],
     },
   ]

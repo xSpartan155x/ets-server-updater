@@ -8,6 +8,7 @@ import Download from './pages/Download.jsx'
 import Changelog from './pages/Changelog.jsx'
 import Faq from './pages/Faq.jsx'
 import About from './pages/About.jsx'
+import Privacy from './pages/Privacy.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 // The same pages under / (Italian) and /en (English)
@@ -22,6 +23,7 @@ const pages = (
     <Route path="changelog" element={<Changelog />} />
     <Route path="faq" element={<Faq />} />
     <Route path="about" element={<About />} />
+    <Route path="privacy" element={<Privacy />} />
     <Route path="*" element={<NotFound />} />
   </>
 )

@@ -1,6 +1,6 @@
-import { Code2, Heart, Scale, Target } from 'lucide-react'
+import { Code2, Coffee, Heart, Scale, Target } from 'lucide-react'
 import { Button, Card, Container, IconBadge, PageHeader, SectionTitle, GithubIcon } from '../components/ui.jsx'
-import { AUTHOR, AUTHOR_URL, ISSUES_URL, REPO_URL } from '../lib/site.js'
+import { AUTHOR, AUTHOR_URL, ISSUES_URL, KOFI_URL, REPO_URL } from '../lib/site.js'
 import { useT } from '../lib/i18n.jsx'
 
 export default function About() {
@@ -112,7 +112,13 @@ export default function About() {
             </Button>
             <Button href={ISSUES_URL} variant="secondary">{t('Segnala un problema', 'Report an issue')}</Button>
             <Button href={AUTHOR_URL} variant="secondary">{t('Profilo GitHub', 'GitHub profile')}</Button>
+            <Button href={KOFI_URL} variant="secondary">
+              <Coffee className="h-4 w-4" /> {t('Offrimi un caffè', 'Buy me a coffee')}
+            </Button>
           </div>
+          <p className="mt-4 text-sm text-slate-500">
+            {t('Le donazioni sono facoltative e non sbloccano nulla: il programma è uguale per tutti.', 'Donations are optional and unlock nothing: the program is the same for everyone.')}
+          </p>
           <p className="mt-12 text-xs text-slate-500">
             {t(
               'Euro Truck Simulator 2 e American Truck Simulator sono marchi di SCS Software. Steam e SteamCMD sono marchi di Valve Corporation. Questo progetto non è affiliato né approvato da SCS Software o Valve.',

@@ -6,6 +6,8 @@ export const ISSUES_URL = `${REPO_URL}/issues`
 export const AUTHOR = 'xSpartan155x'
 export const AUTHOR_URL = `https://github.com/${AUTHOR}`
 
+export const KOFI_URL = 'https://ko-fi.com/xspartan155x'
+
 export const NAV = [
   { to: '/', it: 'Home', en: 'Home' },
   { to: '/features', it: 'Funzionalità', en: 'Features' },

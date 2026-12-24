@@ -80,6 +80,10 @@ export const PAGES = {
     it: { title: 'FAQ · ETS2 Package Sync', description: 'Domande frequenti su ETS2 Package Sync: GitHub, porte, ETS2 e ATS insieme, sicurezza, aggiornamenti.' },
     en: { title: 'FAQ · ETS2 Package Sync', description: 'Frequently asked questions about ETS2 Package Sync: GitHub, ports, ETS2 and ATS together, security, updates.' },
   },
+  '/privacy': {
+    it: { title: 'Privacy e note legali · ETS2 Package Sync', description: 'Nessun cookie, nessuna statistica. Quali dati passano da GitHub e come funzionano le donazioni.' },
+    en: { title: 'Privacy and legal notes · ETS2 Package Sync', description: 'No cookies, no analytics. What data goes through GitHub and how donations work.' },
+  },
   '/about': {
     it: { title: 'About · ETS2 Package Sync', description: "La storia del progetto, le tecnologie e chi c'è dietro ETS2 Package Sync." },
     en: { title: 'About · ETS2 Package Sync', description: 'The story of the project, the technology and who is behind ETS2 Package Sync.' },

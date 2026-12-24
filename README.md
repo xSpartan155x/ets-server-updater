@@ -1,5 +1,7 @@
 # ETS2 Package Sync
 
+[Sito](https://xspartan155x.github.io/ets-server-updater/) · [Download](https://github.com/xSpartan155x/ets-server-updater/releases/latest) · [Offrimi un caffè su Ko-fi](https://ko-fi.com/xspartan155x)
+
 Sincronizza automaticamente `server_packages.sii` e `server_packages.dat` dei server dedicati di **Euro Truck Simulator 2** (ETS2) e **American Truck Simulator** (ATS) tramite GitHub.
 
 Un'unica applicazione Windows (Electron + React + Tailwind) che vive nel tray. Nelle impostazioni si sceglie, **per ogni gioco**, cosa deve fare quel PC:
