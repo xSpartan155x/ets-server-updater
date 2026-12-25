@@ -70,6 +70,12 @@ export default {
   'update.bannerDownloading': 'Downloading version {version}... {progress}%',
   'update.bannerAvailable': 'Version {version} is available (you have {current}).',
   'update.bannerHide': 'Hide (the sidebar still shows the update)',
+  'update.requiredTitle': 'Required update',
+  'update.requiredText': 'Version {current} can no longer be used: {version} is needed.',
+  'update.requiredKeep': 'Settings and servers stay as they are, and running servers keep working.',
+  'update.requiredReady': 'The app restarts by itself as soon as current operations finish.',
+  'update.retry': 'Try again',
+  'update.later': 'Continue for now',
 
   'choose.title': 'New {game} export',
   'choose.text': 'Which server gets the packages you just exported?',

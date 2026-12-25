@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowDownToLine, CheckCircle2, ExternalLink, Loader2, RefreshCw, RotateCw, Sparkles, X } from 'lucide-react';
 import { useT } from '../i18n';
 
@@ -14,6 +14,57 @@ function useUpdateState() {
     return window.api.onUpdate(setU);
   }, []);
   return u;
+}
+
+/** Required update: covers the app until it is installed. Can be put off only if the download fails. */
+export function UpdateWall() {
+  const t = useT();
+  const u = useUpdateState();
+  const [later, setLater] = useState(false);
+  const [error, setError] = useState('');
+  const box = useRef(null);
+  const show = Boolean(u?.required) && !later && ['available', 'downloading', 'downloaded', 'error'].includes(u.status);
+
+  useEffect(() => {
+    if (show) box.current?.showModal();
+  }, [show]);
+
+  if (!show) return null;
+
+  const install = async () => {
+    const result = await window.api.update.install();
+    setError(result.ok ? '' : result.error || '');
+  };
+  const note = u.note?.[document.documentElement.lang === 'it' ? 'it' : 'en'];
+
+  return (
+    <dialog
+      ref={box}
+      aria-labelledby="update-wall"
+      onCancel={(event) => event.preventDefault()}
+      onClose={() => box.current?.showModal()}
+      className="m-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/70 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+    >
+      <h2 id="update-wall" className="text-lg font-semibold">{t('update.requiredTitle')}</h2>
+      <p className="mt-2 text-sm">{t('update.requiredText', { version: u.latest, current: u.current })}{note ? ` ${note}` : ''}</p>
+      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('update.requiredKeep')}{u.status === 'downloaded' ? ` ${t('update.requiredReady')}` : ''}</p>
+      {u.status === 'downloading' && (
+        <div className="mt-4" role="status">
+          <div className="text-xs text-slate-600 dark:text-slate-400">{t('update.downloading', { version: u.latest, progress: u.progress })}</div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div className="h-full rounded-full bg-orange-500 transition-[width]" style={{ width: `${u.progress}%` }} />
+          </div>
+        </div>
+      )}
+      {(error || (u.status === 'error' && u.error)) && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{error || u.error}</p>}
+      <div className="mt-5 flex flex-wrap gap-2 [&>button]:w-auto [&>button]:px-3">
+        {u.status === 'downloaded' && <button type="button" className={PRIMARY} onClick={install}><RotateCw className="size-3.5" />{t('update.restart')}</button>}
+        {u.status === 'error' && <button type="button" className={PRIMARY} onClick={() => window.api.update.download()}><RefreshCw className="size-3.5" />{t('update.retry')}</button>}
+        <button type="button" className={SECONDARY} onClick={() => window.api.openExternal(u.releaseUrl)}><ExternalLink className="size-3.5" />{u.canInstall ? t('update.notes') : t('update.openRelease')}</button>
+        {u.status === 'error' && <button type="button" className={SECONDARY} onClick={() => setLater(true)}>{t('update.later')}</button>}
+      </div>
+    </dialog>
+  );
 }
 
 /** Banner on top of every page when a new version is available or ready; can be hidden until the next version. */

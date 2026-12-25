@@ -290,7 +290,7 @@ export default function Docs() {
   const body = sectionBodies(t)[current.id]
 
   return (
-    <Container className="grid gap-10 py-12 lg:grid-cols-[220px_1fr]">
+    <Container className="grid grid-cols-1 gap-10 py-12 lg:grid-cols-[220px_minmax(0,1fr)]">
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">{t('Guida', 'Guide')}</p>
         <nav className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">

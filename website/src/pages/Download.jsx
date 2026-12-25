@@ -65,7 +65,7 @@ export default function Download() {
             {error && <span>{t('Non riesco a leggere le release ora: usa i link diretti a GitHub qui sotto.', "Can't read the releases right now: use the direct GitHub links below.")}</span>}
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {options.map((o) => (
               <Card key={o.title} className="flex flex-col">
                 <div className="flex items-start justify-between">

@@ -8,6 +8,18 @@ export const AUTHOR_URL = `https://github.com/${AUTHOR}`
 
 export const KOFI_URL = 'https://ko-fi.com/xspartan155x'
 
+export const HUB_URL = 'https://xspartan155x.github.io/'
+
+/** The other tools, one per game. Icons are in public/tools. */
+export const TOOLS = [
+  { id: 'tribe', game: 'ARK: Survival Evolved' },
+  { id: 'alpha', game: 'ARK: Survival Ascended' },
+  { id: 'spawnpoint', game: 'Minecraft: Java Edition' },
+  { id: 'overclock', game: 'Satisfactory' },
+  { id: 'safezone', game: 'Unturned' },
+  { id: 'apex', game: 'The Isle: Evrima' },
+]
+
 export const NAV = [
   { to: '/', it: 'Home', en: 'Home' },
   { to: '/features', it: 'Funzionalità', en: 'Features' },

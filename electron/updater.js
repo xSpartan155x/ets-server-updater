@@ -1,10 +1,11 @@
 // App updates from the GitHub releases of the project (electron-updater, NSIS installer).
 // Every release must include ETS2PackageSync-Setup-<version>.exe, its .blockmap and latest.yml
-// (all three are created by `npm run dist` in the release folder).
+// (all three are created by `npm run dist` in the release folder), plus update.json, published by scripts/update-json.js:
+// an app older than its `minimum` must update before it can be used again.
 const fs = require('fs');
 const path = require('path');
 const { EventEmitter } = require('events');
-const { app } = require('electron');
+const { app, net } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const log = require('./logger');
 const { t, LocalizedError, errorText } = require('./i18n');
@@ -12,6 +13,8 @@ const { t, LocalizedError, errorText } = require('./i18n');
 const OWNER = 'xSpartan155x';
 const REPO = 'ets-server-updater';
 const RELEASES_URL = `https://github.com/${OWNER}/${REPO}/releases`;
+const INFO_URL = `${RELEASES_URL}/latest/download/update.json`;
+const VERSION = /^\d+\.\d+\.\d+$/;
 const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
 const FIRST_CHECK_MS = 15_000;
 
@@ -19,6 +22,29 @@ const FIRST_CHECK_MS = 15_000;
 function canInstall() {
   if (!app.isPackaged) return false;
   return fs.existsSync(path.join(path.dirname(process.execPath), `Uninstall ${app.getName()}.exe`));
+}
+
+const older = (a, b) => {
+  const x = a.split('.').map(Number);
+  const y = b.split('.').map(Number);
+  const i = [0, 1, 2].find((n) => x[n] !== y[n]);
+  return i !== undefined && x[i] < y[i];
+};
+
+/** update.json of the latest release: is the update required, and why. Missing or unreadable: not required. */
+async function readInfo(current) {
+  try {
+    const response = await net.fetch(INFO_URL, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
+    if (!response.ok) return { required: false, note: null };
+    const info = await response.json();
+    const text = (value) => String(value || '').slice(0, 300);
+    return {
+      required: VERSION.test(info.minimum) && VERSION.test(current) && older(current, info.minimum),
+      note: info.note ? { it: text(info.note.it), en: text(info.note.en) } : null,
+    };
+  } catch {
+    return { required: false, note: null };
+  }
 }
 
 /** Short error for the UI: a LocalizedError for the known cases, else the first line of the message. */
@@ -41,6 +67,8 @@ class Updater extends EventEmitter {
       error: null, // Error: translated by view()
       checkedAt: '',
       canInstall: canInstall(),
+      required: false, // the app cannot be used until it is updated
+      note: null, // { it, en }: reason of the update
       releaseUrl: RELEASES_URL,
     };
     this.manual = false;
@@ -71,6 +99,7 @@ class Updater extends EventEmitter {
       this.set({ status: 'downloaded', progress: 100, latest: info.version });
       log.info(`Update ${info.version} downloaded: it is installed on restart`);
       this.emit('notify', t('notify.appUpdateReady', { version: info.version }));
+      if (this.state.required) this.emit('required', info.version);
     });
     autoUpdater.on('error', (err) => {
       // a failed background check must not bother the user: only manual checks show the error
@@ -106,11 +135,16 @@ class Updater extends EventEmitter {
     } catch {
       // reported by the 'error' event
     }
+    if (this.state.status === 'available') {
+      this.set(await readInfo(this.state.current));
+      if (this.state.required) await this.download();
+    }
     return this.view();
   }
 
   async download() {
-    if (this.state.status !== 'available' || !this.state.canInstall) return this.view();
+    const retry = this.state.status === 'error' && this.state.required;
+    if ((this.state.status !== 'available' && !retry) || !this.state.canInstall) return this.view();
     this.manual = true;
     this.set({ status: 'downloading', progress: 0, error: null });
     try {

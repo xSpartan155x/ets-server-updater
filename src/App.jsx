@@ -14,7 +14,7 @@ import Server from './pages/Server';
 import NewServer from './pages/server/NewServer';
 import SendTo from './pages/server/SendTo';
 import Guide from './pages/Guide';
-import UpdateCard, { UpdateBanner } from './components/UpdateCard';
+import UpdateCard, { UpdateBanner, UpdateWall } from './components/UpdateCard';
 import { GAME, activeIds } from './games';
 import { I18nProvider, useT } from './i18n';
 
@@ -301,6 +301,7 @@ export default function App() {
     <I18nProvider value={locale}>
       {gitOpen && <GitDialog git={git} onChecked={setGit} onClose={() => setGitOpen(false)} />}
       {choice && <DestinationChooser key={choice.game} request={choice} onDone={() => setChoice(null)} />}
+      <UpdateWall />
       <Layout
         git={git}
         onGitHelp={() => setGitOpen(true)}

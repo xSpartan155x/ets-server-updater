@@ -31,8 +31,8 @@ export default function About() {
       'Every line is on GitHub and every release is built by GitHub Actions, in the open.',
     )],
     [Scale, t('Licenza MIT', 'MIT License'), t(
-      'Usalo, modificalo, adattalo alla tua community. Gratis, per sempre.',
-      'Use it, change it, adapt it to your community. Free, forever.',
+      'Usalo, modificalo, adattalo alla tua community. Gratis e open source.',
+      'Use it, change it, adapt it to your community. Free and open source.',
     )],
   ]
 
@@ -117,7 +117,7 @@ export default function About() {
             </Button>
           </div>
           <p className="mt-4 text-sm text-slate-500">
-            {t('Le donazioni sono facoltative e non sbloccano nulla: il programma è uguale per tutti.', 'Donations are optional and unlock nothing: the program is the same for everyone.')}
+            {t('Le donazioni sono facoltative.', 'Donations are optional.')}
           </p>
           <p className="mt-12 text-xs text-slate-500">
             {t(

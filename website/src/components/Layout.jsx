@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate, Link as RouterLink } from 'react-router'
-import { Coffee, Download, Languages, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
-import { KOFI_URL, NAV, REPO_URL, RELEASES_URL, ISSUES_URL, AUTHOR, AUTHOR_URL } from '../lib/site.js'
+import { ArrowRight, Coffee, Download, Languages, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
+import { HUB_URL, KOFI_URL, NAV, TOOLS, REPO_URL, RELEASES_URL, ISSUES_URL, AUTHOR, AUTHOR_URL } from '../lib/site.js'
 import { pageMeta } from '../lib/meta.js'
 import { Link, NavLink, localize, rememberLang, storedLang, stripLang, useLang, useT } from '../lib/i18n.jsx'
 import { useTheme } from '../lib/theme.jsx'
@@ -37,6 +37,7 @@ export default function Layout() {
       <main className="flex-1">
         <Outlet />
       </main>
+      <OtherTools />
       <Footer />
     </div>
   )
@@ -44,9 +45,9 @@ export default function Layout() {
 
 function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5">
-      <img src={`${import.meta.env.BASE_URL}icon.png`} alt="" className="h-8 w-8" />
-      <span className="font-bold text-slate-900 dark:text-white">
+    <Link to="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+      <img src={`${import.meta.env.BASE_URL}icon.png`} alt="" className="h-7 w-7 sm:h-8 sm:w-8" />
+      <span className="text-[15px] font-bold whitespace-nowrap text-slate-900 sm:text-base dark:text-white">
         ETS2 <span className="text-orange-500">Package Sync</span>
       </span>
     </Link>
@@ -72,7 +73,7 @@ function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-lg dark:border-slate-800/80 dark:bg-slate-950/80">
-      <Container className="flex h-16 items-center justify-between gap-4">
+      <Container className="flex h-16 items-center justify-between gap-2 sm:gap-4">
         <Logo />
         <div className="hidden items-center lg:flex">
           {NAV.map((item) => (
@@ -84,7 +85,7 @@ function Navbar() {
         <div className="flex items-center gap-1">
           <LanguageSwitch />
           <ThemeToggle />
-          <a href={REPO_URL} target="_blank" rel="noreferrer" aria-label="GitHub" className={iconButton}>
+          <a href={REPO_URL} target="_blank" rel="noreferrer" aria-label="GitHub" className={`${iconButton} hidden sm:block`}>
             <GithubIcon className="h-5 w-5" />
           </a>
           <a
@@ -93,7 +94,7 @@ function Navbar() {
             rel="noreferrer"
             title={lang === 'it' ? 'Offrimi un caffè su Ko-fi' : 'Buy me a coffee on Ko-fi'}
             aria-label={lang === 'it' ? 'Offrimi un caffè su Ko-fi' : 'Buy me a coffee on Ko-fi'}
-            className={iconButton}
+            className={`${iconButton} hidden sm:block`}
           >
             <Coffee className="h-5 w-5" />
           </a>
@@ -115,6 +116,11 @@ function Navbar() {
               {item[lang]}
             </NavLink>
           ))}
+          {/* On phones the bar only has room for the name, language, theme and menu */}
+          <a href={REPO_URL} target="_blank" rel="noreferrer" className={`${navClass({})} sm:hidden`}>GitHub</a>
+          <a href={KOFI_URL} target="_blank" rel="noreferrer" className={`${navClass({})} sm:hidden`}>
+            {lang === 'it' ? 'Offrimi un caffè' : 'Buy me a coffee'}
+          </a>
         </Container>
       )}
     </nav>
@@ -162,8 +168,42 @@ function ThemeToggle() {
   )
 }
 
+/** The other tools, before the footer of every page. */
+function OtherTools() {
+  const t = useT()
+  const en = t('', 'en/')
+  return (
+    <section aria-labelledby="other-tools" className="border-t border-slate-200 py-14 dark:border-slate-800">
+      <Container>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <h2 id="other-tools" className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {t('Giochi anche ad altro?', 'Do you play anything else?')}
+          </h2>
+          <a href={HUB_URL + en} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-orange-600 hover:underline dark:text-orange-400">
+            {t('Vai a Spartan Tools', 'Go to Spartan Tools')} <ArrowRight className="h-4 w-4" />
+          </a>
+        </div>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TOOLS.map(({ id, game }) => (
+            <li key={id}>
+              <a
+                href={`${HUB_URL}${id}-server-manager/${en}`}
+                className="flex h-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 pr-4 font-semibold text-slate-900 transition hover:border-orange-500/40 hover:shadow-lg hover:shadow-orange-500/5 dark:border-slate-800 dark:bg-slate-900/60 dark:text-white"
+              >
+                <img src={`${import.meta.env.BASE_URL}tools/${id}.webp`} alt="" width="192" height="192" loading="lazy" className="h-13 w-13 shrink-0 rounded-xl" />
+                {game}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
+  )
+}
+
 function Footer() {
   const t = useT()
+  const hub = HUB_URL + t('', 'en/')
   const columns = [
     {
       title: t('Prodotto', 'Product'),
@@ -186,6 +226,7 @@ function Footer() {
       title: t('Progetto', 'Project'),
       links: [
         { to: '/about', label: 'About' },
+        { href: hub, label: 'Spartan Tools' },
         { href: REPO_URL, label: t('Codice sorgente', 'Source code') },
         { href: RELEASES_URL, label: t('Release su GitHub', 'GitHub releases') },
         { href: KOFI_URL, label: t('Offrimi un caffè', 'Buy me a coffee') },

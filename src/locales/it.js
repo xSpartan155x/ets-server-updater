@@ -70,6 +70,12 @@ export default {
   'update.bannerDownloading': 'Download della versione {version}... {progress}%',
   'update.bannerAvailable': 'È disponibile la versione {version} (hai la {current}).',
   'update.bannerHide': "Nascondi (la sidebar mostra comunque l'aggiornamento)",
+  'update.requiredTitle': 'Aggiornamento obbligatorio',
+  'update.requiredText': 'La versione {current} non si può più usare: serve la {version}.',
+  'update.requiredKeep': 'Impostazioni e server restano come sono, e i server accesi continuano a funzionare.',
+  'update.requiredReady': "L'app si riavvia da sola appena finisce le operazioni in corso.",
+  'update.retry': 'Riprova',
+  'update.later': 'Per ora continua',
 
   'choose.title': 'Nuovo export di {game}',
   'choose.text': 'A quale server vanno i pacchetti che hai appena esportato?',

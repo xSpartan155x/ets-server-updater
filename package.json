@@ -1,7 +1,7 @@
 {
   "name": "ets2-package-sync",
   "productName": "ETS2 Package Sync",
-  "version": "5.3.1",
+  "version": "5.4.0",
   "description": "Sync ETS2 dedicated server packages through GitHub",
   "author": "ETS2 Package Sync",
   "license": "MIT",
@@ -17,6 +17,7 @@
   },
   "build": {
     "appId": "com.ets2.packagesync",
+    "afterAllArtifactBuild": "scripts/update-json.js",
     "productName": "ETS2 Package Sync",
     "artifactName": "ETS2PackageSync-Portable-${version}.${ext}",
     "directories": {

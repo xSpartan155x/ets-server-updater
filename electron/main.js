@@ -279,6 +279,24 @@ function installUpdate() {
   return { ok: quitting };
 }
 
+/**
+ * A required update installs by itself as soon as no operation is running (the dedicated servers keep running).
+ * Only once per version: if it does not work, the user finds the button instead of an endless restart.
+ */
+function installRequired(version) {
+  const file = path.join(app.getPath('userData'), 'update-tried.txt');
+  let tried = '';
+  try { tried = fs.readFileSync(file, 'utf8').trim(); } catch { /* never tried */ }
+  if (tried === version) return;
+  const timer = setInterval(() => {
+    if (quitting) clearInterval(timer);
+    if (quitting || anyBusy()) return;
+    clearInterval(timer);
+    try { fs.writeFileSync(file, version); } catch (err) { log.warn(`Required update not installed by itself: ${err.message}`); return; }
+    installUpdate();
+  }, 5000);
+}
+
 /** game: entry of games.js for the notifications of a game (its name in the title, its icon). */
 function notify(body, onClick, game) {
   if (Notification.isSupported()) {
@@ -833,6 +851,7 @@ if (!app.requestSingleInstanceLock()) {
       send('update', state);
     });
     updater.on('notify', (body) => notify(body, () => showWindow())); // click: open the app on the update banner
+    updater.on('required', installRequired);
     registerIpc();
 
     tray = new Tray(trayImage('idle'));
